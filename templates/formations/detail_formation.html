@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ formation.intitule }}{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h4 class="card-title mb-0">{{ formation.intitule }}</h4>
+                <div class="btn-group">
+                    <a href="{% url 'formations:modifier_formation' formation.id %}" class="btn btn-primary btn-sm">✏️ Modifier</a>
+                    <a href="{% url 'formations:liste_formations' %}" class="btn btn-secondary btn-sm">← Retour</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <strong>Type:</strong>
+                        <span class="badge bg-secondary">{{ formation.get_type_formation_display }}</span>
+                    </div>
+                    <div class="col-md-6">
+                        <strong>Durée:</strong>
+                        <span class="badge bg-info">{{ formation.duree_jours }} jour(s)</span>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Description:</strong>
+                    <p class="mt-1">{{ formation.description|linebreaks }}</p>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Public cible:</strong>
+                    <p class="mt-1">{{ formation.public_cible|linebreaks }}</p>
+                </div>
+                
+                {% if formation.prerequis %}
+                <div class="mb-3">
+                    <strong>Prérequis:</strong>
+                    <p class="mt-1">{{ formation.prerequis|linebreaks }}</p>
+                </div>
+                {% endif %}
+                
+                <div class="mb-3">
+                    <strong>Modalité:</strong>
+                    <span class="badge bg-light text-dark">{{ formation.get_modalite_display }}</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">🎯 Compétences visées</h5>
+            </div>
+            <div class="card-body">
+                {% if formation.competences_visees.all %}
+                    {% for competence in formation.competences_visees.all %}
+                    <span class="badge bg-info text-dark mb-2 d-inline-block">{{ competence.nom }}</span>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Aucune compétence spécifiée</p>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">📅 Sessions associées</h5>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                    {% for session in sessions %}
+                    <div class="border-bottom pb-2 mb-2">
+                        <strong>{{ session.date_debut|date:"d/m/Y" }}</strong><br>
+                        <small class="text-muted">
+                            {{ session.lieu }}<br>
+                            {{ session.formateur.nom_complet }}<br>
+                            <span class="badge bg-{% if session.statut == 'P' %}warning{% elif session.statut == 'C' %}info{% elif session.statut == 'E' %}success{% else %}secondary{% endif %}">
+                                {{ session.get_statut_display }}
+                            </span>
+                        </small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">Aucune session programmée</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

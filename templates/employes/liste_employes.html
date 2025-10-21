@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Employés{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Liste des Employés</h1>
+    <a href="{% url 'admin:index' %}employes/employe/add/" class="btn btn-primary">+ Nouvel Employé</a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <div class="alert alert-info">
+            <h5>Module Employés</h5>
+            <p class="mb-0">Gérez les profils des employés, leurs compétences et leurs CV.</p>
+        </div>
+        
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Matricule</th>
+                    <th>Nom</th>
+                    <th>Poste</th>
+                    <th>Département</th>
+                    <th>Client</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for employe in employes %}
+                <tr>
+                    <td>{{ employe.matricule }}</td>
+                    <td>{{ employe.nom_complet }}</td>
+                    <td>{{ employe.poste }}</td>
+                    <td>{{ employe.departement.nom|default:"-" }}</td>
+                    <td>{{ employe.client.sigle }}</td>
+                    <td>
+                        <a href="{% url 'admin:index' %}employes/employe/{{ employe.id }}/change/" class="btn btn-sm btn-outline-primary">Modifier</a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="6" class="text-center text-muted">
+                        Aucun employé trouvé. <a href="{% url 'admin:index' %}employes/employe/add/">Créer le premier employé</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

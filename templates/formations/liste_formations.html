@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+
+{% block title %}Tableau de Bord - Formations{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h1 class="h2 mb-1">📚 Catalogue des Formations</h1>
+        <p class="text-muted mb-0">Gérez votre catalogue de formations et sessions programmées</p>
+    </div>
+    <div class="btn-group">
+        <a href="{% url 'formations:creer_formation' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nouvelle Formation
+        </a>
+        <button type="button" class="btn btn-primary dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown">
+            <span class="visually-hidden">Actions</span>
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}formations/sessionformation/add/">
+                <i class="fas fa-calendar-plus"></i> Nouvelle Session
+            </a></li>
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}formations/formateur/add/">
+                <i class="fas fa-chalkboard-teacher"></i> Nouveau Formateur
+            </a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item" href="{% url 'admin:index' %}employes/competence/add/">
+                <i class="fas fa-tags"></i> Nouvelle Compétence
+            </a></li>
+        </ul>
+    </div>
+</div>
+
+<!-- Cartes de statistiques -->
+<div class="row mb-4">
+    <!-- Cartes de statistiques -->
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <h5 class="card-title">{{ formations.count }}</h5>
+                <p class="card-text">Formations au catalogue</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <h5 class="card-title">{{ sessions.count }}</h5>
+                <p class="card-text">Sessions programmées</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <h5 class="card-title">{{ sessions_en_cours.count }}</h5>
+                <p class="card-text">Sessions en cours</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <h5 class="card-title">{{ employes.count }}</h5>
+                <p class="card-text">Employés formés</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Colonne principale - Formations -->
+    <div class="col-lg-8">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex flex-row align-items-center justify-content-between">
+                <h6 class="m-0 fw-bold text-primary">
+                    <i class="fas fa-book me-2"></i>Formations disponibles
+                    <span class="badge bg-primary ms-2">{{ formations.count }}</span>
+                </h6>
+                <div class="dropdown no-arrow">
+                    <a class="dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        <i class="fas fa-ellipsis-v fa-sm fa-fw text-gray-400"></i>
+                    </a>
+                    <div class="dropdown-menu dropdown-menu-end shadow">
+                        <a class="dropdown-item" href="{% url 'formations:creer_formation' %}">
+                            <i class="fas fa-plus me-2"></i>Nouvelle formation
+                        </a>
+                        <a class="dropdown-item" href="{% url 'admin:index' %}formations/catalogueformation/">
+                            <i class="fas fa-cog me-2"></i>Gérer dans l'admin
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="card-body">
+                {% if formations %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Formation</th>
+                                <th class="text-center">Durée</th>
+                                <th>Type</th>
+                                <th>Compétences</th>
+                                <th class="text-center">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for formation in formations %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-start">
+                                        <div class="flex-shrink-0 me-3">
+                                            {% if formation.type_formation == 'I' %}
+                                            <span class="badge bg-primary rounded-pill p-2" title="Interne">
+                                                <i class="fas fa-building"></i>
+                                            </span>
+                                            {% elif formation.type_formation == 'E' %}
+                                            <span class="badge bg-success rounded-pill p-2" title="Externe">
+                                                <i class="fas fa-external-link-alt"></i>
+                                            </span>
+                                            {% elif formation.type_formation == 'C' %}
+                                            <span class="badge bg-warning rounded-pill p-2" title="Certifiante">
+                                                <i class="fas fa-award"></i>
+                                            </span>
+                                            {% else %}
+                                            <span class="badge bg-info rounded-pill p-2" title="Obligatoire">
+                                                <i class="fas fa-exclamation-circle"></i>
+                                            </span>
+                                            {% endif %}
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1">{{ formation.intitule }}</h6>
+                                            <p class="text-muted small mb-0">{{ formation.description|truncatewords:15 }}</p>
+                                            <div class="mt-1">
+                                                <small class="text-muted">
+                                                    <i class="fas fa-{{ formation.modalite|lower }} me-1"></i>
+                                                    {{ formation.get_modalite_display }}
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <span class="fw-bold text-primary">{{ formation.duree_jours }}</span>
+                                    <small class="d-block text-muted">jour(s)</small>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{% if formation.type_formation == 'I' %}primary{% elif formation.type_formation == 'E' %}success{% elif formation.type_formation == 'C' %}warning{% else %}info{% endif %}">
+                                        {{ formation.get_type_formation_display }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="competence-tags">
+                                        {% for competence in formation.competences_visees.all|slice:":2" %}
+                                            <span class="badge bg-light text-dark border mb-1">{{ competence.nom }}</span>
+                                        {% endfor %}
+                                        {% if formation.competences_visees.count > 2 %}
+                                            <span class="badge bg-secondary" 
+                                                  data-bs-toggle="tooltip" 
+                                                  title="{% for competence in formation.competences_visees.all %}{{ competence.nom }}{% if not forloop.last %}, {% endif %}{% endfor %}">
+                                                +{{ formation.competences_visees.count|add:"-2" }}
+                                            </span>
+                                        {% endif %}
+                                        {% if formation.competences_visees.count == 0 %}
+                                            <span class="text-muted small">Aucune</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td class="text-center">
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{% url 'formations:detail_formation' formation.id %}" 
+                                           class="btn btn-outline-info" 
+                                           data-bs-toggle="tooltip" 
+                                           title="Voir détails">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="{% url 'formations:modifier_formation' formation.id %}" 
+                                           class="btn btn-outline-primary" 
+                                           data-bs-toggle="tooltip" 
+                                           title="Modifier">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{% url 'formations:supprimer_formation' formation.id %}" 
+                                           class="btn btn-outline-danger" 
+                                           data-bs-toggle="tooltip" 
+                                           title="Supprimer">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <div class="mb-4">
+                        <i class="fas fa-book fa-4x text-muted mb-3"></i>
+                        <h4 class="text-muted">Aucune formation disponible</h4>
+                        <p class="text-muted mb-4">Commencez par créer votre première formation</p>
+                    </div>
+                    <a href="{% url 'formations:creer_formation' %}" class="btn btn-primary btn-lg">
+                        <i class="fas fa-plus me-2"></i>Créer la première formation
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar - Sessions et Actions -->
+    <div class="col-lg-4">
+        <!-- Sessions à venir -->
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-success">
+                    <i class="fas fa-calendar-alt me-2"></i>Sessions à venir
+                </h6>
+                <span class="badge bg-success">{{ sessions.count }}</span>
+            </div>
+            <div class="card-body">
+                {% if sessions %}
+                <div class="list-group list-group-flush">
+                    {% for session in sessions %}
+                    <div class="list-group-item px-0 py-3">
+                        <div class="d-flex w-100 justify-content-between align-items-start">
+                            <div class="flex-grow-1 me-3">
+                                <h6 class="mb-1">{{ session.formation.intitule }}</h6>
+                                <div class="small text-muted mb-2">
+                                    <i class="fas fa-calendar me-1"></i>
+                                    {{ session.date_debut|date:"d/m/Y" }} - {{ session.date_fin|date:"d/m/Y" }}
+                                </div>
+                                <div class="small text-muted">
+                                    <i class="fas fa-map-marker-alt me-1"></i>{{ session.lieu }}<br>
+                                    <i class="fas fa-user me-1"></i>{{ session.formateur.nom_complet }}
+                                </div>
+                            </div>
+                            <span class="badge bg-{% if session.statut == 'P' %}warning{% elif session.statut == 'C' %}info{% elif session.statut == 'E' %}success{% else %}secondary{% endif %}">
+                                {{ session.get_statut_display }}
+                            </span>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-3">
+                    <i class="fas fa-calendar-times fa-2x text-muted mb-2"></i>
+                    <p class="text-muted mb-0">Aucune session programmée</p>
+                    <a href="{% url 'admin:index' %}formations/sessionformation/add/" class="btn btn-sm btn-outline-success mt-2">
+                        <i class="fas fa-plus me-1"></i>Créer une session
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Sessions en cours -->
+        {% if sessions_en_cours %}
+        <div class="card shadow mb-4">
+            <div class="card-header py-3 d-flex justify-content-between align-items-center">
+                <h6 class="m-0 fw-bold text-warning">
+                    <i class="fas fa-play-circle me-2"></i>Sessions en cours
+                </h6>
+                <span class="badge bg-warning">{{ sessions_en_cours.count }}</span>
+            </div>
+            <div class="card-body">
+                <div class="list-group list-group-flush">
+                    {% for session in sessions_en_cours %}
+                    <div class="list-group-item px-0 py-2">
+                        <strong class="d-block">{{ session.formation.intitule }}</strong>
+                        <div class="small text-muted">
+                            {{ session.date_debut|date:"d/m/Y" }} - {{ session.date_fin|date:"d/m/Y" }}<br>
+                            <i class="fas fa-users me-1"></i>{{ session.participants_count }} participant(s)
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Actions rapides -->
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 fw-bold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Actions rapides
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row g-2">
+                    <div class="col-6">
+                        <a href="{% url 'formations:creer_formation' %}" class="btn btn-outline-primary w-100 h-100 py-3">
+                            <div class="mb-2"><i class="fas fa-book fa-2x"></i></div>
+                            <div><small><strong>Nouvelle Formation</strong></small></div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin:index' %}formations/sessionformation/add/" class="btn btn-outline-success w-100 h-100 py-3">
+                            <div class="mb-2"><i class="fas fa-calendar-plus fa-2x"></i></div>
+                            <div><small><strong>Nouvelle Session</strong></small></div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'admin:index' %}formations/formateur/add/" class="btn btn-outline-info w-100 h-100 py-3">
+                            <div class="mb-2"><i class="fas fa-chalkboard-teacher fa-2x"></i></div>
+                            <div><small><strong>Nouveau Formateur</strong></small></div>
+                        </a>
+                    </div>
+                    <div class="col-6">
+                        <a href="{% url 'employes:liste_employes' %}" class="btn btn-outline-warning w-100 h-100 py-3">
+                            <div class="mb-2"><i class="fas fa-users fa-2x"></i></div>
+                            <div><small><strong>Gérer Employés</strong></small></div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Activation des tooltips Bootstrap
+document.addEventListener('DOMContentLoaded', function() {
+    var tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'))
+    var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
+        return new bootstrap.Tooltip(tooltipTriggerEl)
+    });
+});
+</script>
+{% endblock %}

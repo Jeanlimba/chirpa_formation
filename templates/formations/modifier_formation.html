@@ -1,0 +1,256 @@
+{% extends 'base.html' %}
+
+{% block title %}Modifier {{ formation.intitule }}{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-header">
+                <h4 class="card-title mb-0">✏️ Modifier {{ formation.intitule }}</h4>
+            </div>
+            <div class="card-body">
+                <form method="post" id="formationForm">
+                    {% csrf_token %}
+                    
+                    <!-- Section 1: Informations de base -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">📋 Informations de base</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-8">
+                                    <div class="mb-3">
+                                        <label for="intitule" class="form-label">Intitulé de la formation *</label>
+                                        <input type="text" class="form-control" id="intitule" name="intitule" 
+                                               value="{{ formation.intitule }}" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="description" class="form-label">Description *</label>
+                                        <textarea class="form-control" id="description" name="description" rows="3" required>{{ formation.description }}</textarea>
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-4">
+                                    <div class="mb-3">
+                                        <label for="type_formation" class="form-label">Type de formation *</label>
+                                        <select class="form-select" id="type_formation" name="type_formation" required>
+                                            <option value="">Choisir...</option>
+                                            {% for code, label in types_formation %}
+                                                <option value="{{ code }}" {% if formation.type_formation == code %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="duree_jours" class="form-label">Durée (jours) *</label>
+                                        <input type="number" class="form-control" id="duree_jours" name="duree_jours" 
+                                               value="{{ formation.duree_jours }}" min="1" required>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label for="modalite" class="form-label">Modalité *</label>
+                                        <select class="form-select" id="modalite" name="modalite" required>
+                                            <option value="">Choisir...</option>
+                                            {% for code, label in modalites %}
+                                                <option value="{{ code }}" {% if formation.modalite == code %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="public_cible" class="form-label">Public cible *</label>
+                                        <textarea class="form-control" id="public_cible" name="public_cible" rows="2" required>{{ formation.public_cible }}</textarea>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="prerequis" class="form-label">Prérequis</label>
+                                        <textarea class="form-control" id="prerequis" name="prerequis" rows="2">{{ formation.prerequis }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Compétences visées avec bouton modal -->
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                    <label class="form-label mb-0">Compétences visées</label>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#modalCompetence">
+                                        + Ajouter une compétence
+                                    </button>
+                                </div>
+                                <div style="max-height: 150px; overflow-y: auto;" class="border p-2">
+                                    {% for competence in competences %}
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" 
+                                               name="competences_visees" value="{{ competence.id }}" 
+                                               id="comp_{{ competence.id }}"
+                                               {% if competence.id in competences_selectionnees %}checked{% endif %}>
+                                        <label class="form-check-label small" for="comp_{{ competence.id }}">
+                                            {{ competence.nom }}
+                                            {% if competence.description %}
+                                            <br><small class="text-muted">{{ competence.description|truncatewords:10 }}</small>
+                                            {% endif %}
+                                        </label>
+                                    </div>
+                                    {% empty %}
+                                    <p class="text-muted small">Aucune compétence disponible</p>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 2: Contexte et objectifs -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">🎯 Contexte et objectifs</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="situation_problematique" class="form-label">
+                                    Situation à améliorer / Problématique
+                                </label>
+                                <textarea class="form-control" id="situation_problematique" name="situation_problematique" rows="3"
+                                          placeholder="Pourquoi a-t-on besoin de cette formation ? Quelles améliorations attendues pour l'entreprise ?">{{ formation.situation_problematique }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="resultats_attendus" class="form-label">
+                                    Résultats attendus / Objectifs
+                                </label>
+                                <textarea class="form-control" id="resultats_attendus" name="resultats_attendus" rows="3"
+                                          placeholder="Qu'est-ce que l'employé pourra accomplir après la formation ? Quelle performance attendue ?">{{ formation.resultats_attendus }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 3: Contenu et méthodologie -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">📚 Contenu et méthodologie</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="contenu_formation" class="form-label">
+                                    Contenu de la formation
+                                </label>
+                                <textarea class="form-control" id="contenu_formation" name="contenu_formation" rows="3"
+                                          placeholder="Thèmes à couvrir, notions à maîtriser pour atteindre les objectifs">{{ formation.contenu_formation }}</textarea>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <label for="methodologie" class="form-label">
+                                    Méthodologie retenue
+                                </label>
+                                <textarea class="form-control" id="methodologie" name="methodologie" rows="3"
+                                          placeholder="Méthodes d'enseignement (exposé, démonstration, étude de cas, jeu de rôle, etc.)">{{ formation.methodologie }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Section 4: Évaluation et matériel -->
+                    <div class="card mb-4">
+                        <div class="card-header bg-light">
+                            <h5 class="mb-0">📊 Évaluation et logistique</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="mode_evaluation" class="form-label">Mode d'évaluation</label>
+                                        <select class="form-select" id="mode_evaluation" name="mode_evaluation">
+                                            <option value="">Choisir...</option>
+                                            {% for code, label in modes_evaluation %}
+                                                <option value="{{ code }}" {% if formation.mode_evaluation == code %}selected{% endif %}>
+                                                    {{ label }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3" id="autre_evaluation_div" style="display: {% if formation.mode_evaluation == 'AUTRE' %}block{% else %}none{% endif %};">
+                                        <label for="mode_evaluation_autre" class="form-label">Précisez le mode d'évaluation</label>
+                                        <input type="text" class="form-control" id="mode_evaluation_autre" name="mode_evaluation_autre"
+                                               value="{{ formation.mode_evaluation_autre }}">
+                                    </div>
+                                </div>
+                                
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label for="materiel_requis" class="form-label">Matériel requis</label>
+                                        <textarea class="form-control" id="materiel_requis" name="materiel_requis" rows="3"
+                                                  placeholder="Équipements ou outils nécessaires pour la formation">{{ formation.materiel_requis }}</textarea>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
+                        <a href="{% url 'formations:liste_formations' %}" class="btn btn-secondary">Annuler</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal pour ajouter une compétence -->
+<div class="modal fade" id="modalCompetence" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">➕ Ajouter une nouvelle compétence</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="nom_competence" class="form-label">Nom de la compétence *</label>
+                        <input type="text" class="form-control" id="nom_competence" name="nom_competence" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="description_competence" class="form-label">Description</label>
+                        <textarea class="form-control" id="description_competence" name="description_competence" rows="3"></textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" name="creer_competence" class="btn btn-primary">Créer la compétence</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Gestion de l'affichage du champ "autre" pour l'évaluation
+document.getElementById('mode_evaluation').addEventListener('change', function() {
+    const autreDiv = document.getElementById('autre_evaluation_div');
+    if (this.value === 'AUTRE') {
+        autreDiv.style.display = 'block';
+    } else {
+        autreDiv.style.display = 'none';
+    }
+});
+
+// Réinitialiser le modal quand il se ferme
+document.getElementById('modalCompetence').addEventListener('hidden.bs.modal', function () {
+    document.getElementById('nom_competence').value = '';
+    document.getElementById('description_competence').value = '';
+});
+</script>
+{% endblock %}
